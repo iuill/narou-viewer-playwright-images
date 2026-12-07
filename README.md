@@ -3,7 +3,7 @@
 Chromium headless shell と WebKit だけを入れた Playwright コンテナイメージです。
 
 標準イメージには Chromium headless shell / WebKit、Bun、curl、Noto CJK と IPAex ゴシック・明朝を入れます。
-`fonts-noto-cjk-extra` は含めません。
+Node.js、npm、`fonts-noto-cjk-extra` は含めません。
 Firefox と full Chromium は意図的に含めません。headless CI で Chromium と WebKit だけを使うケースの
 image pull コストを抑えることを目的にしています。
 
@@ -12,32 +12,33 @@ image pull コストを抑えることを目的にしています。
 イメージは GitHub Container Registry へ publish します。
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:<playwright>-node<node>-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+ghcr.io/iuill/narou-viewer-playwright:<playwright>-bun<bun>-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 例:
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 毎日の rebuild では、日付付き tag も publish します。
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
 ```
 
 日付付き tag の package version は、workflow 内で直近 14 個だけ残します。
-固定 tag と当日の tag は cleanup 対象から外します。cleanup は main の実行だけが行います。
+固定 tag と当日の tag は cleanup 対象から外し、cleanup は main の実行だけが行います。旧 Node.js ベースの固定タグは保持します。
+
+作業ブランチからの手動実行は、利用側の更新に先立って未公開の固定タグを初回公開するときにだけ使います。同じタグがすでにある場合、手動実行でもそのタグを上書きするため、既存タグの更新は main の日次再ビルドに任せます。
 
 ## ローカルビルド
 
 ```bash
 docker build \
   --build-arg PLAYWRIGHT_VERSION=1.65.2 \
-  --build-arg NODE_VERSION=24 \
   --build-arg BUN_VERSION=1.4.4 \
-  -t ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
+  -t ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
   .
 ```
 
@@ -45,24 +46,24 @@ docker build \
 
 ```bash
 PLAYWRIGHT_VERSION=1.65.2 \
-  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 smoke test では次を確認します。
 
-- Node / Bun が利用できること。
+- Bun が利用でき、Node.js と npm が存在しないこと。
 - curl が利用できること。
 - Chromium headless shell / WebKit の browser payload が存在すること。
 - full Chromium の browser payload が存在しないこと。
 - Firefox の browser payload が存在しないこと。
 - Noto CJK と IPAex のゴシック・明朝がそれぞれ利用できること。
-- Chromium / WebKit を起動して小さなページを render できること。
+- Bun で Playwright Test を実行し、Chromium / WebKit で小さなページを render できること。
 
 ## バージョン方針
 
 イメージは Playwright version 固定で扱います。daily schedule では Playwright 自体を自動更新しません。
 daily rebuild の目的は、固定済み Playwright version のまま OS package 更新を取り込むことです。workflow は毎回 `--pull --no-cache` で base image と OS package を更新します。
-Node は major 24 の tag を使い、日次 rebuild で最新の24系 patch を取り込みます。Bun は固定版を更新してから再buildします。
+Debian 13 を土台にし、公式 Bun イメージから固定版の実行ファイルだけをコピーします。Bun の更新はバージョンを指定して再buildします。
 
 利用側で `@playwright/test` を更新するときは、このリポジトリの `PLAYWRIGHT_VERSION` も合わせて更新し、
 生成された image を smoke test で確認します。
@@ -80,6 +81,6 @@ Node は major 24 の tag を使い、日次 rebuild で最新の24系 patch を
 
 このリポジトリは MIT License です。
 
-公開するコンテナイメージには、Playwright、Node.js、Bun、Debian packages、browser binaries、fonts などの
+公開するコンテナイメージには、Playwright、Bun、Debian packages、browser binaries、fonts などの
 third-party software が含まれます。これらの component は、それぞれの license に従います。
 Playwright 自体は Apache-2.0 license です。

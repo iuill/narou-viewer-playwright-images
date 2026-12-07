@@ -11,7 +11,10 @@ docker run --rm \
   bash -lc '
     set -euo pipefail
 
-    node --version
+    if command -v node >/dev/null || command -v npm >/dev/null; then
+      echo "Node.js and npm should not be present" >&2
+      exit 1
+    fi
     bun --version
     curl --version >/dev/null
 
@@ -37,23 +40,24 @@ docker run --rm \
 
     tmp_dir="$(mktemp -d)"
     cd "${tmp_dir}"
-    npm init -y >/dev/null
-    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 npm install --silent "playwright@${PLAYWRIGHT_VERSION}"
+    PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1 bun add --exact "@playwright/test@${PLAYWRIGHT_VERSION}"
 
-    node <<'"'"'NODE'"'"'
-const { chromium, webkit } = require("playwright");
+    cat > smoke.spec.ts <<'"'"'TEST'"'"'
+import { chromium, expect, test, webkit } from "@playwright/test";
 
-(async () => {
-  for (const browserType of [chromium, webkit]) {
+for (const browserType of [chromium, webkit]) {
+  test(`${browserType.name()} renders under Bun`, async () => {
+    expect(process.versions.bun).toBeDefined();
     const browser = await browserType.launch({ headless: true });
-    const page = await browser.newPage();
-    await page.setContent("<main>narou_viewer playwright image smoke</main>");
-    const text = await page.textContent("main");
-    if (text !== "narou_viewer playwright image smoke") {
-      throw new Error(`${browserType.name()} smoke text mismatch: ${text}`);
+    try {
+      const page = await browser.newPage();
+      await page.setContent("<main>narou_viewer playwright image smoke</main>");
+      await expect(page.getByRole("main")).toHaveText("narou_viewer playwright image smoke");
+    } finally {
+      await browser.close();
     }
-    await browser.close();
-  }
-})();
-NODE
+  });
+}
+TEST
+    bun ./node_modules/@playwright/test/cli.js test --workers=1
   '
