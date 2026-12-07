@@ -3,7 +3,7 @@
 set -euo pipefail
 
 image_ref="${1:?Usage: scripts/smoke.sh <image-ref>}"
-playwright_version="${PLAYWRIGHT_VERSION:-1.63.0}"
+playwright_version="${PLAYWRIGHT_VERSION:-1.65.2}"
 
 docker run --rm \
   -e PLAYWRIGHT_VERSION="${playwright_version}" \
@@ -27,7 +27,13 @@ docker run --rm \
       exit 1
     fi
 
-    fc-match "Noto Sans CJK JP" >/dev/null
+    for family in "Noto Sans CJK JP" "Noto Serif CJK JP" "IPAexGothic" "IPAexMincho"; do
+      actual="$(fc-match -f "%{family}" "${family}:lang=ja")"
+      if [[ "${actual%%,*}" != "${family}" ]]; then
+        printf "Missing Japanese font %s (matched %s)\n" "${family}" "${actual}" >&2
+        exit 1
+      fi
+    done
 
     tmp_dir="$(mktemp -d)"
     cd "${tmp_dir}"

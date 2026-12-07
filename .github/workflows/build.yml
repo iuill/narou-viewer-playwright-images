@@ -8,7 +8,7 @@ on:
       playwright_version:
         description: "Playwright version to install"
         required: true
-        default: "1.63.0"
+        default: "1.65.2"
       node_version:
         description: "Node version for node:<version>-trixie-slim"
         required: true
@@ -23,7 +23,7 @@ permissions:
   packages: write
 
 env:
-  DEFAULT_PLAYWRIGHT_VERSION: "1.63.0"
+  DEFAULT_PLAYWRIGHT_VERSION: "1.65.2"
   DEFAULT_NODE_VERSION: "24"
   DEFAULT_BUN_VERSION: "1.4.4"
   IMAGE_NAME: ghcr.io/iuill/narou-viewer-playwright
@@ -93,6 +93,7 @@ jobs:
           docker image push "${IMAGE_NAME}:${TAG_BASE}-${DATE_TAG}"
 
       - name: Prune old date-tagged image versions
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
