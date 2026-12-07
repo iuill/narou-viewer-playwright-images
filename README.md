@@ -2,7 +2,8 @@
 
 Chromium headless shell と WebKit だけを入れた Playwright コンテナイメージです。
 
-標準イメージには Chromium headless shell / WebKit、Bun、curl、Noto CJK フォントを入れます。
+標準イメージには Chromium headless shell / WebKit、Bun、curl、Noto CJK と IPAex ゴシック・明朝を入れます。
+`fonts-noto-cjk-extra` は含めません。
 Firefox と full Chromium は意図的に含めません。headless CI で Chromium と WebKit だけを使うケースの
 image pull コストを抑えることを目的にしています。
 
@@ -17,34 +18,34 @@ ghcr.io/iuill/narou-viewer-playwright:<playwright>-node<node>-trixie-slim-chromi
 例:
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.63.0-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 毎日の rebuild では、日付付き tag も publish します。
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.63.0-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
 ```
 
 日付付き tag の package version は、workflow 内で直近 14 個だけ残します。
-固定 tag と当日の tag は cleanup 対象から外します。
+固定 tag と当日の tag は cleanup 対象から外します。cleanup は main の実行だけが行います。
 
 ## ローカルビルド
 
 ```bash
 docker build \
-  --build-arg PLAYWRIGHT_VERSION=1.63.0 \
+  --build-arg PLAYWRIGHT_VERSION=1.65.2 \
   --build-arg NODE_VERSION=24 \
   --build-arg BUN_VERSION=1.4.4 \
-  -t ghcr.io/iuill/narou-viewer-playwright:1.63.0-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
+  -t ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
   .
 ```
 
 ## Smoke Test
 
 ```bash
-PLAYWRIGHT_VERSION=1.63.0 \
-  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.63.0-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+PLAYWRIGHT_VERSION=1.65.2 \
+  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.65.2-node24-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 smoke test では次を確認します。
@@ -54,7 +55,7 @@ smoke test では次を確認します。
 - Chromium headless shell / WebKit の browser payload が存在すること。
 - full Chromium の browser payload が存在しないこと。
 - Firefox の browser payload が存在しないこと。
-- Noto CJK フォントが利用できること。
+- Noto CJK と IPAex のゴシック・明朝がそれぞれ利用できること。
 - Chromium / WebKit を起動して小さなページを render できること。
 
 ## バージョン方針
