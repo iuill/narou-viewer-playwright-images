@@ -9,10 +9,6 @@ on:
         description: "Playwright version to install"
         required: true
         default: "1.65.2"
-      node_version:
-        description: "Node version for node:<version>-trixie-slim"
-        required: true
-        default: "24"
       bun_version:
         description: "Bun version to install"
         required: true
@@ -24,7 +20,6 @@ permissions:
 
 env:
   DEFAULT_PLAYWRIGHT_VERSION: "1.65.2"
-  DEFAULT_NODE_VERSION: "24"
   DEFAULT_BUN_VERSION: "1.4.4"
   IMAGE_NAME: ghcr.io/iuill/narou-viewer-playwright
   PACKAGE_NAME: narou-viewer-playwright
@@ -40,19 +35,18 @@ jobs:
         uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5.1.0
 
       - name: Resolve build settings
+        env:
+          PLAYWRIGHT_VERSION: ${{ inputs.playwright_version || env.DEFAULT_PLAYWRIGHT_VERSION }}
+          BUN_VERSION: ${{ inputs.bun_version || env.DEFAULT_BUN_VERSION }}
         run: |
           set -euo pipefail
 
-          playwright_version="${{ github.event.inputs.playwright_version || env.DEFAULT_PLAYWRIGHT_VERSION }}"
-          node_version="${{ github.event.inputs.node_version || env.DEFAULT_NODE_VERSION }}"
-          bun_version="${{ github.event.inputs.bun_version || env.DEFAULT_BUN_VERSION }}"
           date_tag="$(date -u +%Y%m%d)"
-          tag_base="${playwright_version}-node${node_version}-trixie-slim-chromium-headless-shell-webkit-curl-amd64"
+          tag_base="${PLAYWRIGHT_VERSION}-bun${BUN_VERSION}-trixie-slim-chromium-headless-shell-webkit-curl-amd64"
 
           {
-            echo "PLAYWRIGHT_VERSION=${playwright_version}"
-            echo "NODE_VERSION=${node_version}"
-            echo "BUN_VERSION=${bun_version}"
+            echo "PLAYWRIGHT_VERSION=${PLAYWRIGHT_VERSION}"
+            echo "BUN_VERSION=${BUN_VERSION}"
             echo "TAG_BASE=${tag_base}"
             echo "DATE_TAG=${date_tag}"
           } >> "${GITHUB_ENV}"
@@ -68,7 +62,6 @@ jobs:
             --pull --no-cache \
             --platform linux/amd64 \
             --load \
-            --build-arg NODE_VERSION="${NODE_VERSION}" \
             --build-arg PLAYWRIGHT_VERSION="${PLAYWRIGHT_VERSION}" \
             --build-arg BUN_VERSION="${BUN_VERSION}" \
             --tag "${IMAGE_NAME}:${TAG_BASE}" \
@@ -146,7 +139,6 @@ jobs:
             echo "- ${IMAGE_NAME}:${TAG_BASE}-${DATE_TAG}"
             echo ""
             echo "Playwright: ${PLAYWRIGHT_VERSION}"
-            echo "Node: ${NODE_VERSION}"
             echo "Bun: ${BUN_VERSION}"
             echo "Tools: curl"
             echo "Browsers: chromium-headless-shell, webkit"
