@@ -28,7 +28,9 @@ ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headl
 ```
 
 日付付き tag の package version は、workflow 内で直近 14 個だけ残します。
-固定 tag と当日の tag は cleanup 対象から外します。作業ブランチからの手動実行でも新しいイメージを公開できますが、cleanup は main の実行だけが行います。旧 Node.js ベースの固定タグは保持します。
+固定 tag と当日の tag は cleanup 対象から外し、cleanup は main の実行だけが行います。旧 Node.js ベースの固定タグは保持します。
+
+作業ブランチからの手動実行は、利用側の更新に先立って未公開の固定タグを初回公開するときにだけ使います。同じタグがすでにある場合、手動実行でもそのタグを上書きするため、既存タグの更新は main の日次再ビルドに任せます。
 
 ## ローカルビルド
 
