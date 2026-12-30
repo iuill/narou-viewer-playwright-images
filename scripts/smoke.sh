@@ -17,7 +17,11 @@ docker run --rm \
       echo "Node.js and npm should not be present" >&2
       exit 1
     fi
-    test "$(bun --version)" = "${BUN_VERSION}"
+    actual_bun_version="$(bun --version)"
+    if [[ "${actual_bun_version}" != "${BUN_VERSION}" ]]; then
+      printf "Bun version mismatch (expected %s, got %s)\n" "${BUN_VERSION}" "${actual_bun_version}" >&2
+      exit 1
+    fi
     curl --version >/dev/null
 
     test -d /ms-playwright
