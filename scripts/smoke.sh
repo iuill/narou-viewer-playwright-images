@@ -4,9 +4,11 @@ set -euo pipefail
 
 image_ref="${1:?Usage: scripts/smoke.sh <image-ref>}"
 playwright_version="${PLAYWRIGHT_VERSION:-1.65.2}"
+bun_version="${BUN_VERSION:-1.4.5}"
 
 docker run --rm \
   -e PLAYWRIGHT_VERSION="${playwright_version}" \
+  -e BUN_VERSION="${bun_version}" \
   "${image_ref}" \
   bash -lc '
     set -euo pipefail
@@ -15,7 +17,7 @@ docker run --rm \
       echo "Node.js and npm should not be present" >&2
       exit 1
     fi
-    bun --version
+    test "$(bun --version)" = "${BUN_VERSION}"
     curl --version >/dev/null
 
     test -d /ms-playwright
