@@ -18,13 +18,13 @@ ghcr.io/iuill/narou-viewer-playwright:<playwright>-bun<bun>-trixie-slim-chromium
 例:
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.5-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 毎日の rebuild では、日付付き tag も publish します。
 
 ```text
-ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
+ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.5-trixie-slim-chromium-headless-shell-webkit-curl-amd64-YYYYMMDD
 ```
 
 日付付き tag の package version は、workflow 内で直近 14 個だけ残します。
@@ -37,21 +37,21 @@ ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headl
 ```bash
 docker build \
   --build-arg PLAYWRIGHT_VERSION=1.65.2 \
-  --build-arg BUN_VERSION=1.4.4 \
-  -t ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
+  --build-arg BUN_VERSION=1.4.5 \
+  -t ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.5-trixie-slim-chromium-headless-shell-webkit-curl-amd64 \
   .
 ```
 
 ## Smoke Test
 
 ```bash
-PLAYWRIGHT_VERSION=1.65.2 \
-  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.4-trixie-slim-chromium-headless-shell-webkit-curl-amd64
+PLAYWRIGHT_VERSION=1.65.2 BUN_VERSION=1.4.5 \
+  scripts/smoke.sh ghcr.io/iuill/narou-viewer-playwright:1.65.2-bun1.4.5-trixie-slim-chromium-headless-shell-webkit-curl-amd64
 ```
 
 smoke test では次を確認します。
 
-- Bun が利用でき、Node.js と npm が存在しないこと。
+- Bun が指定した版と一致し、Node.js と npm が存在しないこと。
 - curl が利用できること。
 - Chromium headless shell / WebKit の browser payload が存在すること。
 - full Chromium の browser payload が存在しないこと。

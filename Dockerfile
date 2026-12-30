@@ -1,5 +1,5 @@
 ARG PLAYWRIGHT_VERSION=1.65.2
-ARG BUN_VERSION=1.4.4
+ARG BUN_VERSION=1.4.5
 
 FROM oven/bun:${BUN_VERSION}-slim AS bun
 FROM debian:trixie-slim
